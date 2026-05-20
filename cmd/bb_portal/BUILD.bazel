@@ -1,5 +1,6 @@
 load("@com_github_buildbarn_bb_storage//tools:container.bzl", "container_push_official", "multiarch_go_image")
 load("@rules_go//go:def.bzl", "go_binary", "go_library")
+load("@rules_img//img:push.bzl", "image_push")
 
 go_library(
     name = "bb_portal_lib",
@@ -64,6 +65,19 @@ container_push_official(
     name = "bb_portal_container_push",
     component = "bb-portal",
     image = ":bb_portal_container",
+)
+
+# Zeromatter-only fork build. Pushes to ghcr.io/zeromatteross/bb-portal
+# so we can deploy fork changes (e.g. trends-xaxis fix) before they
+# land in upstream. Remove once the corresponding upstream PR merges
+# and we pin a stock upstream tag again.
+image_push(
+    name = "zm_bb_portal_container_push",
+    image = ":bb_portal_container",
+    registry = "ghcr.io",
+    repository = "zeromatteross/bb-portal",
+    tag_file = "@com_github_buildbarn_bb_storage//tools:stamped_tags",
+    tags = ["manual"],
 )
 
 go_binary(
